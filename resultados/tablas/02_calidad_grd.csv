@@ -1,0 +1,8 @@
+anio;egresos;sin_fecha_ingreso;estada_negativa;estada_mayor_365;sin_severidad;tipo_sin_dato;pct_sin_fecha_ingreso;pct_estada_negativa;pct_estada_mayor_365;pct_sin_severidad;pct_tipo_sin_dato
+2019;1151475;19;1;101;21;333;0;0;0.01;0;0.03
+2020;781912;0;10;107;0;23;0;0;0.01;0;0
+2021;816909;0;0;109;0;1;0;0;0.01;0;0
+2022;932840;0;1;109;24;33;0;0;0.01;0;0
+2023;1039587;0;0;83;30;55;0;0;0.01;0;0.01
+2024;1085813;52;0;69;15;43;0;0;0.01;0;0
+2025;1136077;0;0;151;0;64;0;0;0.01;0;0.01

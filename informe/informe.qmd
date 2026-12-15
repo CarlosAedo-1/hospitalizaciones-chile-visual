@@ -1,0 +1,340 @@
+---
+title: "25 años de hospitalizaciones en Chile"
+subtitle: "Una historia visual con los egresos DEIS 2001-2025 y las bases GRD de FONASA 2019-2025"
+author: "Carlos Aedo"
+date: today
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    code-fold: true
+    fig-align: center
+  gfm:
+    toc: true
+    toc-depth: 2
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: preparar
+source(here::here("config.R"))
+source(here::here("R", "funciones.R"))
+library(knitr)
+grafico <- function(nombre) knitr::include_graphics(file.path("..", "resultados", "graficos", nombre))
+num <- function(x, dec = 1) miles(x, dec)
+por <- function(x, dec = 1) paste0(miles(x, dec), " %")
+
+# ---- Tablas de resultados
+anual    <- leer_tabla("03_resumen_anual.csv")
+causas   <- leer_tabla("05_causas.csv")
+indice   <- leer_tabla("05_indice_2019.csv")
+region   <- leer_tabla("06_tasas_region.csv", col_types = cols(codigo_region = "c"))
+comunas  <- leer_tabla("06_tasas_comuna.csv", col_types = cols(comuna = "c"))
+calidad  <- leer_tabla("01_calidad_deis.csv")
+grd      <- leer_tabla("02_resumen_grd.csv")
+semana   <- leer_tabla("08_ingresos_por_dia_semana.csv")
+resp     <- leer_tabla("09_respiratorio_mensual.csv")
+estada   <- leer_tabla("10_estada_por_severidad.csv")
+pandemia_tipo <- leer_tabla("07_cambio_pandemia_por_tipo.csv")
+
+# ---- Cifras que se citan en el texto
+a <- function(anio_, col) anual[[col]][anual$anio == anio_]
+caida_2020   <- 100 * (a(2020, "egresos") / a(2019, "egresos") - 1)
+cambio_total <- 100 * (a(2025, "egresos") / a(2001, "egresos") - 1)
+sube   <- causas %>% arrange(desc(cambio_pp)) %>% slice(1:3)
+baja   <- causas %>% arrange(cambio_pp) %>% slice(1:3)
+parto  <- filter(causas, capitulo == "Embarazo y parto")
+caida_causa <- indice %>% filter(anio == 2020) %>% arrange(indice) %>% slice(1:3)
+recup  <- indice %>% filter(anio == 2025) %>% arrange(indice)
+reg_max <- region %>% arrange(desc(tasa_ajustada)) %>% slice(1:2)
+reg_min <- region %>% arrange(tasa_ajustada) %>% slice(1:2)
+razon_reg <- max(region$tasa_ajustada) / min(region$tasa_ajustada)
+com_ok  <- comunas %>% filter(!poblacion_pequena, !muchos_sin_edad)
+p10_90  <- quantile(com_ok$tasa_ajustada, c(0.1, 0.9))
+prog_dom <- semana$indice[semana$tipo == "Programada" & semana$dia == "Domingo"]
+urg_dom  <- semana$indice[semana$tipo == "Urgencia" & semana$dia == "Domingo"]
+pico_resp <- resp %>% arrange(desc(pct_respiratorio)) %>% slice(1)
+resp_2019 <- resp %>% filter(anio == 2019) %>% arrange(desc(pct_respiratorio)) %>% slice(1)
+resp_2020 <- resp %>% filter(anio == 2020, mes %in% 5:8) %>% summarise(max = max(pct_respiratorio))
+pico_covid <- resp %>% arrange(desc(pct_covid)) %>% slice(1)
+e <- function(sev, col) estada[[col]][estada$severidad == paste("Severidad", sev)]
+lista <- function(x) sub(", ([^,]*)$", " y \\1", paste(x, collapse = ", "))
+mes_txt <- function(m) tolower(c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+                                 "agosto", "septiembre", "octubre", "noviembre", "diciembre")[m])
+```
+
+## Resumen
+
+**Pregunta:** ¿cómo cambiaron las hospitalizaciones en Chile entre 2001 y 2025, y cómo es el ritmo diario de los hospitales públicos?
+
+Hallazgos principales:
+
+-   **Más pacientes mayores.** Los egresos de personas de 60 años o más pasaron de **`r por(a(2001, "pct_60_y_mas"))`** (2001) a **`r por(a(2025, "pct_60_y_mas"))`** (2025) del total. El volumen total cambió poco (`r ifelse(cambio_total >= 0, "+", "")``r por(cambio_total)` en 25 años), pero los pacientes son otros.
+-   **Cambian las causas.** Embarazo y parto bajó de `r por(parto$pct_inicio)` a `r por(parto$pct_final)` de los egresos. Ganaron peso `r lista(tolower(sube$capitulo))`: enfermedades asociadas al envejecimiento y a las enfermedades crónicas.
+-   **La pandemia fue el mayor quiebre del período.** En 2020 los egresos cayeron **`r por(abs(caida_2020))`** respecto de 2019. En 2025 se alcanzó el máximo de la serie (`r miles(a(2025, "egresos"))` egresos).
+-   **Grandes diferencias territoriales.** Aun ajustando por edad, la región con la tasa más alta (`r reg_max$nombre_corto[1]`) tiene `r num(razon_reg, 1)` veces la tasa de la más baja (`r reg_min$nombre_corto[1]`).
+-   **El hospital público tiene un pulso semanal y estacional muy marcado.** Los domingos ingresan `r round(prog_dom)` % de las cirugías programadas de un día promedio. En invierno, las enfermedades respiratorias llegan a `r por(pico_resp$pct_respiratorio, 0)` de las hospitalizaciones (`r mes_txt(pico_resp$mes)` de `r pico_resp$anio`).
+-   **La cirugía mayor ambulatoria creció** de `r por(grd$pct_cma[grd$anio == 2019])` a `r por(grd$pct_cma[grd$anio == 2025])` de los egresos GRD entre 2019 y 2025.
+
+::: callout-note
+Es un análisis **descriptivo**: muestra cómo cambiaron las hospitalizaciones, no prueba por qué. Las limitaciones están al final.
+:::
+
+## Preguntas de investigación
+
+**Pregunta general:** ¿cómo cambiaron las hospitalizaciones en Chile entre 2001 y 2025, y cómo es el ritmo diario de los hospitales públicos?
+
+| Capítulo | Pregunta específica | Gráfico |
+|---|---|---|
+| 1. Chile en 25 años | ¿Cuánto cambiaron el volumen, la estada, la letalidad y el peso del sector privado? | Panorama anual |
+| | ¿Envejecieron los pacientes hospitalizados? | Pirámide 2001 vs 2025 (y animada) |
+| | ¿Qué causas ganaron y perdieron peso? | Gráfico de pendiente |
+| | ¿Qué causas cayeron con la pandemia y cuáles se recuperaron? | Mapa de calor 2019 = 100 |
+| | ¿Dónde se hospitaliza más la gente, descontando la edad? | Mapas y regiones |
+| 2. El ritmo del hospital | ¿Cómo se ven los ingresos día a día? | Calendario 2019-2025 |
+| | ¿Qué día ingresan los pacientes según el tipo de ingreso? | Semana hospitalaria |
+| | ¿Cuándo llega el invierno respiratorio y cómo lo cambió la pandemia? | Estacionalidad |
+| | ¿Cuánto se quedan los pacientes según su severidad? ¿Cuánto creció la cirugía ambulatoria? | Ridgelines y barras |
+
+## Datos y proceso
+
+| Fuente | Qué es | Años | Registros |
+|---|---|---|---|
+| DEIS-MINSAL | Egresos hospitalarios de todos los establecimientos del país | 2001-2025 | `r miles(sum(calidad$egresos))` |
+| FONASA, bases GRD | Egresos de hospitales públicos que codifican en GRD, con fechas exactas y severidad | 2019-2025 | `r miles(sum(grd$egresos))` |
+| INE, Censo 2017 | Población por comuna, edad y sexo (vía paquete `chilemapas`) | 2017 | 17.574.003 personas |
+
+```{mermaid}
+flowchart LR
+    A[Parquet DEIS] --> B[01 limpiar y agregar]
+    C[Parquet GRD] --> D[02 fechas y agregar]
+    B --> E[03-06 gráficos Chile]
+    D --> F[07-10 gráficos hospital]
+    G[Censo 2017] --> E
+    E --> H[Informe]
+    F --> H
+```
+
+**Pasos:**
+
+1.  **Limpieza y agregación (pasos 01 y 02).** Los ~48 millones de registros se leen un año a la vez. Se corrigen diferencias de formato entre años (sexo como `1`/`2`, códigos de comuna sin cero inicial, letras con tildes dañadas, dos formatos de fecha) y se resumen en tablas livianas.
+2.  **Control de calidad.** Se cuenta, por año, cuántos registros vienen sin sexo, edad, comuna o estada (tablas `01_calidad_deis.csv` y `02_calidad_grd.csv`).
+3.  **Indicadores y gráficos (pasos 03 a 10).** Porcentajes, índices (2019 = 100) y tasas ajustadas por edad (método directo, población estándar Chile 2017).
+4.  **Informe.** Este documento se genera con Quarto. Las cifras del texto se leen directo de las tablas de resultados.
+
+Detalle en [docs/metodologia.md](../docs/metodologia.md).
+
+### Calidad de los datos
+
+Una parte de los egresos DEIS viene **anonimizada** (sin sexo, edad ni previsión). Estos registros cuentan en los totales y en las causas, pero no en la pirámide.
+
+```{r}
+#| label: tbl-calidad
+#| tbl-cap: "Años con más registros sin edad (DEIS)."
+calidad %>%
+  arrange(desc(pct_sin_edad)) %>%
+  slice(1:6) %>%
+  transmute(Año = anio, Egresos = miles(egresos), `% sin edad` = num(pct_sin_edad, 1),
+            `% sin comuna` = num(pct_sin_comuna, 1), `% sin estada` = num(pct_estada_sin_dato, 1)) %>%
+  kable()
+```
+
+# Capítulo 1. Chile en 25 años (DEIS)
+
+## 1.1 Panorama anual
+
+```{r}
+#| label: fig-panorama
+#| fig-cap: "Egresos, estada promedio, letalidad hospitalaria y peso del sector fuera del SNSS, 2001-2025."
+grafico("03_panorama_anual.png")
+```
+
+-   Los egresos se mantuvieron cerca de 1,6 millones al año hasta 2019. En 2020 cayeron `r por(abs(caida_2020))` y se recuperaron por completo en 2024-2025.
+-   La estada promedio subió de `r num(a(2003, "estada_promedio"), 1)` días (2003) a `r num(a(2025, "estada_promedio"), 1)` (2025), con un salto en la pandemia (`r num(a(2021, "estada_promedio"), 1)` días en 2021).
+-   La letalidad hospitalaria subió a `r por(a(2021, "pct_fallecidos"))` en 2021 (`r por(a(2019, "pct_fallecidos"))` en 2019) y luego bajó a `r por(a(2025, "pct_fallecidos"))`.
+-   El peso de los establecimientos fuera del SNSS (clínicas privadas, FF.AA., mutuales) creció de `r por(a(2001, "pct_fuera_snss"))` a `r por(a(2025, "pct_fuera_snss"))`, con un máximo de `r por(max(anual$pct_fuera_snss))` en `r anual$anio[which.max(anual$pct_fuera_snss)]`.
+
+## 1.2 ¿Quiénes se hospitalizan?
+
+```{r}
+#| label: fig-piramide
+#| fig-cap: "Egresos por edad y sexo: 2025 (barras) contra 2001 (contorno)."
+grafico("04_piramide_2001_2025.png")
+```
+
+```{r}
+#| label: fig-piramide-animada
+#| fig-cap: "Pirámide de egresos, año a año (2001-2025)."
+grafico("04_piramide_animada.gif")
+```
+
+```{r}
+#| label: fig-mayores
+#| fig-cap: "% de egresos de personas de 60 años o más."
+grafico("04_mayores_60.png")
+```
+
+La pirámide de los egresos se "infla" arriba y se "adelgaza" en las mujeres jóvenes. El cambio es coherente con dos tendencias conocidas del país: **el envejecimiento de la población y la caída de la natalidad**. Este análisis no las mide directamente.
+
+## 1.3 ¿De qué se hospitaliza Chile?
+
+```{r}
+#| label: fig-causas
+#| fig-cap: "Participación de cada capítulo de la CIE-10, 2001-2003 contra 2023-2025."
+grafico("05_pendiente_causas.png")
+```
+
+```{r}
+#| label: tbl-causas
+#| tbl-cap: "Capítulos que más cambiaron su participación."
+bind_rows(sube, baja) %>%
+  transmute(Capítulo = capitulo,
+            `2001-2003` = por(pct_inicio), `2023-2025` = por(pct_final),
+            `Cambio (puntos)` = paste0(ifelse(cambio_pp > 0, "+", ""), num(cambio_pp, 1)),
+            `Cambio en egresos` = paste0(ifelse(cambio_egresos_pct > 0, "+", ""), por(cambio_egresos_pct, 0))) %>%
+  kable()
+```
+
+-   **Embarazo y parto** es el capítulo que más peso perdió: de `r miles(parto$egresos_anuales_inicio)` a `r miles(parto$egresos_anuales_final)` egresos al año (`r por(parto$cambio_egresos_pct, 0)`).
+-   Ganan peso causas asociadas a la edad y a las enfermedades crónicas: `r lista(tolower(sube$capitulo))`.
+
+## 1.4 La huella de la pandemia
+
+```{r}
+#| label: fig-pandemia
+#| fig-cap: "Egresos por capítulo CIE-10, índice 2019 = 100."
+grafico("05_pandemia_por_causa.png")
+```
+
+-   En 2020, las causas que más cayeron fueron `r lista(paste0(tolower(caida_causa$capitulo), " (", round(caida_causa$indice), ")"))`.
+-   En 2025, el capítulo que sigue más bajo que en 2019 es `r tolower(recup$capitulo[1])` (`r round(recup$indice[1])`), y el que más creció es `r tolower(recup$capitulo[nrow(recup)])` (`r round(recup$indice[nrow(recup)])`). Un alza tan rápida puede reflejar más enfermedad, pero también cambios en la forma de codificar o en la oferta de tratamientos; este análisis no permite distinguirlo.
+
+## 1.5 ¿Dónde se hospitaliza más la gente?
+
+```{r}
+#| label: fig-regiones
+#| fig-cap: "Tasa de egresos por región de residencia, cruda y ajustada por edad, 2017."
+grafico("06_regiones_cruda_vs_ajustada.png")
+```
+
+```{r}
+#| label: fig-mapa
+#| fig-cap: "Tasa de egresos ajustada por edad por comuna de residencia, 2017."
+grafico("06_mapa_comunas.png")
+```
+
+```{r}
+#| label: fig-santiago
+#| fig-cap: "Gran Santiago: tasa de egresos ajustada por edad, 2017."
+grafico("06_mapa_gran_santiago.png")
+```
+
+-   Las tasas más altas (ajustadas por edad) están en `r paste0(reg_max$nombre_corto, " (", num(reg_max$tasa_ajustada, 0), " por 1.000)", collapse = " y ")`. Las más bajas, en `r paste0(reg_min$nombre_corto, " (", num(reg_min$tasa_ajustada, 0), ")", collapse = " y ")`.
+-   Entre comunas (sin contar las de menos de 5.000 habitantes ni las con muchos datos sin edad), la tasa va de `r num(p10_90[1], 0)` (percentil 10) a `r num(p10_90[2], 0)` por 1.000 (percentil 90).
+-   Una tasa alta puede reflejar más enfermedad, pero también mejor acceso a hospitales o distinta forma de registrar. Este análisis no permite separar esas explicaciones.
+
+# Capítulo 2. El ritmo del hospital público (GRD)
+
+## 2.1 El calendario de ingresos
+
+```{r}
+#| label: fig-calendario
+#| fig-cap: "Ingresos diarios a hospitales públicos GRD, 2019-2025."
+grafico("07_calendario_ingresos.png")
+```
+
+```{r}
+#| label: fig-serie
+#| fig-cap: "Ingresos diarios y promedio móvil de 7 días."
+grafico("07_serie_diaria.png")
+```
+
+El calendario muestra tres patrones a simple vista: **la semana** (fines de semana claros), **los feriados** (Fiestas Patrias, Semana Santa, fin de año) y **el hueco de la pandemia** desde marzo de 2020.
+
+```{r}
+#| label: tbl-pandemia-tipo
+#| tbl-cap: "Ingresos GRD según tipo, 2020 y 2021 comparados con 2019."
+pandemia_tipo %>%
+  transmute(Tipo = tipo, `2019` = miles(ingresos_2019), `2020` = miles(ingresos_2020),
+            `Cambio 2020` = por(cambio_2020_pct), `Cambio 2021` = por(cambio_2021_pct)) %>%
+  kable()
+```
+
+La pandemia golpeó sobre todo a la actividad **programada** (`r por(pandemia_tipo$cambio_2020_pct[pandemia_tipo$tipo == "Programada"])` en 2020): se postergaron cirugías y hospitalizaciones electivas, mientras las urgencias y los partos cayeron mucho menos.
+
+## 2.2 La semana hospitalaria
+
+```{r}
+#| label: fig-semana
+#| fig-cap: "Ingresos promedio por día de la semana y tipo de ingreso (2019 y 2022-2025)."
+grafico("08_semana_hospitalaria.png")
+```
+
+-   Los ingresos **programados** se concentran de lunes a jueves. El domingo bajan a `r round(prog_dom)` % de su promedio.
+-   Las **urgencias** son más estables (`r round(urg_dom)` % el domingo). El lunes tienen algo menos de ingresos que de martes a viernes.
+
+## 2.3 El invierno hospitalario
+
+```{r}
+#| label: fig-respiratorio
+#| fig-cap: "% de hospitalizaciones con diagnóstico respiratorio por mes, y COVID-19."
+grafico("09_estacionalidad_respiratoria.png")
+```
+
+-   En 2019, el peak respiratorio fue en `r mes_txt(resp_2019$mes)` (`r por(resp_2019$pct_respiratorio, 0)` de las hospitalizaciones).
+-   En 2020 y 2021 el invierno respiratorio **no llegó** (máximo `r por(resp_2020$max, 0)` entre mayo y agosto de 2020). Su lugar lo ocupó COVID-19, que llegó a `r por(pico_covid$pct_covid, 0)` de las hospitalizaciones en `r mes_txt(pico_covid$mes)` de `r pico_covid$anio`.
+-   El peak más alto de todo el período fue en `r mes_txt(pico_resp$mes)` de `r pico_resp$anio` (`r por(pico_resp$pct_respiratorio, 0)`): un invierno adelantado y concentrado.
+
+## 2.4 Estada, severidad y cirugía ambulatoria
+
+```{r}
+#| label: fig-estada
+#| fig-cap: "Distribución de los días de estada por severidad GRD (hospitalizados)."
+grafico("10_estada_por_severidad.png")
+```
+
+```{r}
+#| label: fig-cma
+#| fig-cap: "% de egresos GRD que son cirugía mayor ambulatoria."
+grafico("10_cirugia_ambulatoria.png")
+```
+
+-   La mediana de estada es de `r e(1, "mediana")` días con severidad 1, `r e(2, "mediana")` con severidad 2 y `r e(3, "mediana")` con severidad 3. Con severidad 3, el `r por(e(3, "pct_mas_de_14_dias"), 0)` se queda más de 14 días.
+-   La cirugía mayor ambulatoria pasó de `r por(grd$pct_cma[grd$anio == 2019])` a `r por(grd$pct_cma[grd$anio == 2025])` de los egresos GRD. Cada vez más cirugías se resuelven sin pernoctar.
+
+# Conclusiones
+
+1.  **Chile no se hospitaliza mucho más que hace 25 años, pero se hospitaliza distinto.** El volumen anual es parecido (`r miles(a(2001, "egresos"))` en 2001 y `r miles(a(2025, "egresos"))` en 2025). Los pacientes son mayores (`r por(a(2025, "pct_60_y_mas"))` tiene 60 años o más), hay menos partos y más enfermedades crónicas (circulatorias, digestivas, osteomusculares, endocrinas y tumores).
+2.  **La edad de los pacientes es el cambio más constante de la serie.** El % de egresos de 60 años o más subió casi todos los años. Si la tendencia sigue, es esperable una demanda con pacientes más complejos, una hipótesis que este proyecto no prueba.
+3.  **La pandemia fue un quiebre, no una tendencia.** Los egresos cayeron `r por(abs(caida_2020))` en 2020 y ya superaron el nivel de 2019. Algunas causas aún no vuelven a su nivel previo.
+4.  **El territorio importa.** Con la misma estructura de edad, el sur austral se hospitaliza bastante más que el norte. Para entender por qué hace falta cruzar con oferta de camas, distancia a hospitales y prácticas de registro.
+5.  **El hospital público funciona con un ritmo predecible.** La semana (cirugías de lunes a jueves) y el invierno (peak respiratorio entre mayo y agosto) se repiten año a año. Eso sirve para planificar camas y personal.
+6.  **La complejidad y la cirugía ambulatoria crecen a la vez.** A mayor severidad, mayor y más variable la estada. Al mismo tiempo, una parte creciente de las cirugías ya no requiere hospitalización.
+
+## Limitaciones
+
+-   **Egresos, no personas.** Un mismo paciente puede tener varios egresos en un año.
+-   **Registros anonimizados.** Entre 2 % y 13 % de los egresos DEIS (según el año) no traen sexo ni edad. En 2017, en Arica y Parinacota más de la mitad no trae edad. Para las tasas ajustadas se supuso que esos egresos tienen la misma distribución por edad que el resto del territorio.
+-   **Letalidad 2001-2002.** En esos años el registro de fallecidos es más bajo que en 2003 en adelante (0,7 % en 2002), por lo que no son comparables.
+-   **Cobertura GRD.** Las bases GRD cubren solo hospitales públicos que codifican en GRD (65 en 2019, 76 en 2025). Los conteos absolutos suben en parte por mayor cobertura. Por eso se usan porcentajes e índices.
+-   **Fin de 2025 incompleto en GRD.** Los pacientes que ingresaron a fines de 2025 y salieron en 2026 aún no aparecen.
+-   **Tasas de un solo año.** Las tasas por comuna son de 2017 (Censo). Para otros años harían falta las proyecciones de población del INE.
+-   **Descriptivo.** No se prueban causas de los cambios.
+
+## Próximos pasos
+
+-   Tasas por comuna para todos los años, con las proyecciones de población del INE.
+-   Cruzar las tasas territoriales con oferta de camas y distancia a hospitales.
+-   Proyectar la demanda de camas por envejecimiento (2026-2035).
+
+## Fuentes
+
+-   DEIS-MINSAL, datos abiertos de egresos hospitalarios: <https://deis.minsal.cl/#datosabiertos>
+-   FONASA, bases GRD (tablero público): <https://public.tableau.com/views/PropuestaTableroGRD/PropuestaTableroGRD>
+-   INE, Censo 2017, a través del paquete `chilemapas` (Mauricio Vargas): <https://CRAN.R-project.org/package=chilemapas>
+-   OMS, CIE-10: <https://icd.who.int/browse10/2019/en>

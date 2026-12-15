@@ -1,0 +1,23 @@
+capitulo;desde;hasta;nombre;nombre_corto
+I;A00;B99;Ciertas enfermedades infecciosas y parasitarias;Infecciosas
+II;C00;D48;Tumores (neoplasias);Tumores
+III;D50;D89;Enfermedades de la sangre y del sistema inmunitario;Sangre e inmunidad
+IV;E00;E90;Enfermedades endocrinas, nutricionales y metabólicas;Endocrinas y metabólicas
+V;F00;F99;Trastornos mentales y del comportamiento;Salud mental
+VI;G00;G99;Enfermedades del sistema nervioso;Sistema nervioso
+VII;H00;H59;Enfermedades del ojo y sus anexos;Ojo
+VIII;H60;H95;Enfermedades del oído y de la apófisis mastoides;Oído
+IX;I00;I99;Enfermedades del sistema circulatorio;Circulatorio
+X;J00;J99;Enfermedades del sistema respiratorio;Respiratorio
+XI;K00;K93;Enfermedades del sistema digestivo;Digestivo
+XII;L00;L99;Enfermedades de la piel y del tejido subcutáneo;Piel
+XIII;M00;M99;Enfermedades del sistema osteomuscular y del tejido conectivo;Osteomuscular
+XIV;N00;N99;Enfermedades del sistema genitourinario;Genitourinario
+XV;O00;O99;Embarazo, parto y puerperio;Embarazo y parto
+XVI;P00;P96;Ciertas afecciones originadas en el período perinatal;Perinatal
+XVII;Q00;Q99;Malformaciones congénitas y anomalías cromosómicas;Congénitas
+XVIII;R00;R99;Síntomas, signos y hallazgos anormales no clasificados en otra parte;Síntomas mal definidos
+XIX;S00;T98;Traumatismos, envenenamientos y otras consecuencias de causas externas;Traumatismos
+XX;V01;Y98;Causas externas de morbilidad y mortalidad;Causas externas
+XXI;Z00;Z99;Factores que influyen en el estado de salud y contacto con los servicios;Factores y contactos
+XXII;U00;U99;Códigos para propósitos especiales (incluye COVID-19);COVID-19 y especiales

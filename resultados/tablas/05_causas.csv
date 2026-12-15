@@ -1,0 +1,22 @@
+capitulo;pct_final;pct_inicio;egresos_anuales_final;egresos_anuales_inicio;cambio_pp;cambio_egresos_pct;direccion
+Digestivo;14.08;11.74;234023.67;186405.67;2.34;25.55;Gana peso
+Embarazo y parto;12.75;20.47;211541;325046.33;-7.72;-34.92;Pierde peso
+Respiratorio;9.82;10.95;163209.67;173880;-1.13;-6.14;Pierde peso
+Traumatismos;9.62;9.73;159840;154601.33;-0.11;3.39;Similar
+Circulatorio;9.06;6.33;150570;100518.67;2.73;49.79;Gana peso
+Genitourinario;9;7.53;149672.67;119608;1.47;25.14;Gana peso
+Tumores;8.57;6.82;142409;108411.67;1.75;31.36;Gana peso
+Osteomuscular;5.54;2.99;92169.33;47428;2.56;94.34;Gana peso
+Endocrinas y metabólicas;4.21;1.91;70104;30347;2.3;131.01;Gana peso
+Factores y contactos;2.94;4.53;48903.67;71875;-1.59;-31.96;Pierde peso
+Salud mental;2.57;1.77;42750.33;28093.33;0.8;52.17;Gana peso
+Infecciosas;2.1;3.36;34825.33;53372;-1.27;-34.75;Pierde peso
+Sistema nervioso;2.06;1.43;34328;22753.67;0.63;50.87;Gana peso
+Perinatal;1.79;2.33;29690;36941;-0.54;-19.63;Pierde peso
+Síntomas mal definidos;1.46;2.67;24316.33;42408;-1.21;-42.66;Pierde peso
+Piel;1.4;1.48;23242.67;23584;-0.09;-1.45;Similar
+Congénitas;1.04;1.31;17353;20785;-0.26;-16.51;Similar
+Sangre e inmunidad;0.77;0.45;12726.33;7214.67;0.31;76.4;Similar
+Ojo;0.72;1.73;11943;27491.67;-1.01;-56.56;Pierde peso
+Oído;0.28;0.47;4686.67;7413;-0.18;-36.78;Similar
+COVID-19 y especiales;0.21;0;3405.33;0;0.21;Inf;Similar

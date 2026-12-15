@@ -1,0 +1,17 @@
+codigo_region;nombre_region;nombre_corto;orden_norte_sur;zona
+15;Arica y Parinacota;Arica y Parinacota;1;Norte
+01;Tarapacá;Tarapacá;2;Norte
+02;Antofagasta;Antofagasta;3;Norte
+03;Atacama;Atacama;4;Norte
+04;Coquimbo;Coquimbo;5;Norte
+05;Valparaíso;Valparaíso;6;Centro
+13;Metropolitana de Santiago;Metropolitana;7;Centro
+06;Libertador General Bernardo O'Higgins;O'Higgins;8;Centro
+07;Maule;Maule;9;Centro
+16;Ñuble;Ñuble;10;Centro
+08;Biobío;Biobío;11;Centro
+09;La Araucanía;La Araucanía;12;Sur
+14;Los Ríos;Los Ríos;13;Sur
+10;Los Lagos;Los Lagos;14;Sur
+11;Aysén del General Carlos Ibáñez del Campo;Aysén;15;Sur
+12;Magallanes y de la Antártica Chilena;Magallanes;16;Sur

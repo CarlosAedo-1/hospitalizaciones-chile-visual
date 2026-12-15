@@ -1,0 +1,17 @@
+codigo_region;egresos_con_edad;egresos;poblacion;tasa_edad_conocida;pct_sin_edad;tasa_cruda;tasa_ajustada;muchos_sin_edad;nombre_region;nombre_corto;orden_norte_sur;zona
+15;8030;18704;226068;35.5;57.1;82.7;82.8;TRUE;Arica y Parinacota;Arica y Parinacota;1;Norte
+01;26118;27424;330558;83.6;4.8;83;87.8;FALSE;Tarapacá;Tarapacá;2;Norte
+02;55070;56722;607534;95.1;2.9;93.4;98;FALSE;Antofagasta;Antofagasta;3;Norte
+03;23060;24085;286168;82.7;4.3;84.2;86.4;FALSE;Atacama;Atacama;4;Norte
+04;52384;53580;757586;69.2;2.2;70.7;70.8;FALSE;Coquimbo;Coquimbo;5;Norte
+05;173728;174623;1815902;93.1;0.5;96.2;93.6;FALSE;Valparaíso;Valparaíso;6;Centro
+13;644066;645567;7112808;90.8;0.2;90.8;91;FALSE;Metropolitana de Santiago;Metropolitana;7;Centro
+06;73228;74450;914555;80.2;1.6;81.4;81.5;FALSE;Libertador General Bernardo O'Higgins;O'Higgins;8;Centro
+07;88002;89396;1044950;83.9;1.6;85.6;85.3;FALSE;Maule;Maule;9;Centro
+16;42564;43875;480609;86.8;3;91.3;89.5;FALSE;Ñuble;Ñuble;10;Centro
+08;166560;167766;1556805;107;0.7;107.8;107.8;FALSE;Biobío;Biobío;11;Centro
+09;97185;98259;957224;100.7;1.1;102.6;101.8;FALSE;La Araucanía;La Araucanía;12;Sur
+14;41410;42069;384837;106.2;1.6;109.3;107.8;FALSE;Los Ríos;Los Ríos;13;Sur
+10;79441;80897;828708;96.6;1.8;97.6;98.3;FALSE;Los Lagos;Los Lagos;14;Sur
+11;11409;12118;103158;114.5;5.9;117.5;121.6;FALSE;Aysén del General Carlos Ibáñez del Campo;Aysén;15;Sur
+12;19767;21324;166533;117.4;7.3;128;126.7;FALSE;Magallanes y de la Antártica Chilena;Magallanes;16;Sur
